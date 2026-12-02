@@ -1,117 +1,113 @@
-# 🪟 PixelOS 98 — Retro Desktop OS
+# PixelOS 98 — A Retro Desktop in Your Browser
 
-> A pixel-perfect Windows 98-inspired desktop environment built entirely with **Vite + React + Tailwind CSS**.  
-> BTech Final Year Project — 2025
+> *Because someone had to bring Windows 98 back — and actually make it work.*
 
----
+This started as a personal challenge: how much of a real OS can you fake in the browser using only React and Tailwind? Turns out — a lot. PixelOS 98 is a fully interactive retro desktop environment with draggable/resizable windows, a custom window manager built from scratch, and 10 working apps including MS Paint (on raw Canvas), a real terminal, and Minesweeper.
 
-## 📸 Features
-
-| App | Description |
-|---|---|
-| 🖥️ Window Manager | Drag, resize, minimize, maximize, multi-window z-index stacking |
-| 🎨 MS Paint | Canvas drawing — pencil, brush, eraser, fill bucket, shapes, 24-color palette |
-| ⬛ Terminal | Interactive shell with 15+ commands (`neofetch`, `ls`, `matrix`, `skills`…) |
-| 💣 Minesweeper | Classic 9×9 game with timer, flag counter, flood-fill reveal |
-| 📁 File Explorer | Tree sidebar + icon/list view toggle, hierarchical virtual filesystem |
-| ▶️ Media Player | Playlist, animated equalizer visualizer, play/pause/skip/volume/shuffle/repeat |
-| 🔢 Calculator | Full scientific calculator with memory buttons and history panel |
-| 📝 Notepad | Text editor with word count, char count, word-wrap toggle |
-| ⚙️ Settings | Wallpaper color picker (live), display/sound settings |
-| 👤 Portfolio | Tabbed developer portfolio — Home, Projects, Skills, Contact |
-| 🖱️ Desktop | Clickable icons, right-click context menu, animated boot screen |
-| 📌 Taskbar | Start menu, window buttons, live clock, system tray |
+No drag-and-drop libraries. No component frameworks. Every pixel of the window chrome is hand-crafted CSS.
 
 ---
 
-## 🛠️ Tech Stack
+## What's Inside
 
-- **React 18** — UI components and state management
-- **Vite 5** — Lightning-fast dev server and build tool
-- **Tailwind CSS 3** — Utility-first styling
-- **Press Start 2P** — Pixel font (Google Fonts)
-- **VT323** — Monospace terminal font (Google Fonts)
-- **HTML5 Canvas** — MS Paint drawing engine
+**Window Manager** — Drag, resize, minimize, maximize, and stack multiple windows at once. z-index is tracked with a counter, so clicking any buried window always brings it front. Built entirely on pointer events and a single React hook.
 
----
+**MS Paint** — Canvas drawing app with pencil, brush, eraser, flood fill, shape tools, and a 24-color palette. Pure HTML5 Canvas — no wrappers.
 
-## 📁 Folder Structure
+**Terminal** — Interactive shell with 15+ commands: `neofetch`, `matrix`, `skills`, `joke`, `ls`, `whoami` and more. The `matrix` command does exactly what you think. Command history works with arrow keys.
 
-```
-pixel-os-98/
-├── index.html                  # Vite HTML entry point
-├── package.json                # Dependencies & scripts
-├── vite.config.js              # Vite configuration
-├── tailwind.config.js          # Tailwind theme (pixel colors, fonts, shadows)
-├── postcss.config.js           # PostCSS for Tailwind
-│
-└── src/
-    ├── main.jsx                # ReactDOM.createRoot() entry
-    ├── App.jsx                 # OS shell: boot screen, window manager, desktop
-    ├── index.css               # Global pixel styles (@layer base & components)
-    │
-    ├── hooks/
-    │   └── useWindowManager.js # Custom hook: open/close/drag/resize/z-index
-    │
-    ├── components/
-    │   ├── Window.jsx          # Draggable, resizable window chrome
-    │   ├── Taskbar.jsx         # Bottom bar: Start menu, window buttons, clock
-    │   └── Desktop.jsx         # Desktop icons grid + wallpaper
-    │
-    └── apps/
-        ├── About.jsx           # Animated boot/about screen
-        ├── Notepad.jsx         # Text editor
-        ├── Paint.jsx           # Canvas drawing app
-        ├── Terminal.jsx        # Interactive terminal emulator
-        ├── Minesweeper.jsx     # Classic minesweeper game
-        ├── MediaPlayer.jsx     # Music player with visualizer
-        ├── FileExplorer.jsx    # File system browser
-        ├── Calculator.jsx      # Scientific calculator
-        ├── Settings.jsx        # OS display & sound settings
-        └── Portfolio.jsx       # Developer portfolio showcase
-```
+**Minesweeper** — Classic 9×9, timer, flag counter, flood-fill reveal on empty cells. First click is guaranteed safe.
+
+**File Explorer** — Tree sidebar, expandable folders, icon/list toggle, virtual filesystem. Fully simulated but feels real.
+
+**Media Player** — Playlist player with animated equalizer visualizer, shuffle, repeat, and volume.
+
+**Calculator** — Scientific calculator with M+/MR/MC memory and a running history panel.
+
+**Notepad** — Word count, char count, word-wrap toggle. Simple, works great.
+
+**Settings** — Live wallpaper switching (5 custom wallpapers), desktop theme color picker.
+
+**Portfolio** — Tabbed personal portfolio embedded directly into the OS: Home, Projects, Skills, Contact.
 
 ---
 
-## 🚀 Getting Started
+## Tech Stack
 
-### Prerequisites
-- Node.js 18+ 
-- npm 9+
+| Tool | Role |
+|------|------|
+| React 18 | UI components and state |
+| Vite 5 | Dev server + builds |
+| Tailwind CSS 3 | Styling |
+| HTML5 Canvas | Entire Paint app |
+| Press Start 2P + VT323 | Pixel fonts (Google Fonts) |
 
-### Installation
+Zero runtime dependencies beyond React itself. No UI library, no animation framework, no drag-and-drop package.
+
+---
+
+## Getting Started
 
 ```bash
-# 1. Install dependencies
 npm install
-
-# 2. Start development server
 npm run dev
-
-# 3. Open in browser
 # → http://localhost:5173
 ```
 
-### Build for Production
-
 ```bash
-npm run build       # Output to /dist
-npm run preview     # Preview production build
+npm run build     # output to /dist
+npm run preview   # test the production build
+```
+
+Node 18+ required.
+
+---
+
+## How It Actually Works
+
+**Dragging** — On `mousedown` on a title bar, the component records `cursor - window.topLeft` as an offset. On every `mousemove` it applies that offset to get the new position. Listeners go on `window` (not the element), so moving the mouse outside the window boundary still tracks cleanly.
+
+**Resizing** — Same pattern on the SE corner handle. Snapshots initial dimensions + cursor, then diffs on move. Min size is enforced so windows can't collapse.
+
+**z-index stacking** — `useWindowManager` keeps a single `topZ` counter. Every `focus` call does `topZ + 1`. No sorting, no recalculation.
+
+**App routing** — `App.jsx` has a `renderApp(appId)` switch. Each app is a self-contained component; they share no state unless they explicitly need to.
+
+---
+
+## Project Structure
+
+```
+src/
+├── main.jsx
+├── App.jsx                   # Boot screen, OS shell, window rendering
+├── index.css                 # All pixel styles: borders, buttons, window chrome
+│
+├── hooks/
+│   └── useWindowManager.js   # Single hook: all window state + actions
+│
+├── components/
+│   ├── Window.jsx            # Draggable, resizable frame
+│   ├── Taskbar.jsx           # Start menu, window list, clock
+│   └── Desktop.jsx           # Icon grid, wallpaper, right-click menu
+│
+└── apps/
+    ├── Paint.jsx
+    ├── Terminal.jsx
+    ├── Minesweeper.jsx
+    ├── FileExplorer.jsx
+    ├── MediaPlayer.jsx
+    ├── Calculator.jsx
+    ├── Notepad.jsx
+    ├── Settings.jsx
+    ├── Portfolio.jsx
+    └── About.jsx
 ```
 
 ---
 
-## 🎮 How to Use
+## Terminal Commands
 
-1. **Boot Screen** loads automatically on start
-2. **Double-click** desktop icons to open apps
-3. **Drag** window title bars to move windows
-4. **Drag** bottom-right corner to resize windows  
-5. **Right-click** desktop for context menu
-6. **Taskbar** shows all open windows — click to focus/minimize
-7. **Start Menu** → click 🪟 Start to see all apps
-
-### Terminal Commands
 ```
 help       about      neofetch   ls         pwd
 whoami     date       echo       cat        clear
@@ -120,59 +116,29 @@ skills     projects   contact    joke       matrix
 
 ---
 
-## 🏗️ Architecture Notes
+## Standalone Build
 
-### Window Manager (`useWindowManager.js`)
-Custom React hook that manages all window state:
-- `open(appId)` — Opens or focuses an app window
-- `close(id)` — Removes window from state
-- `focus(id)` — Brings window to front (bumps z-index)
-- `minimize/maximize(id)` — Toggle window states
-- `move(id, x, y)` — Update position on drag
-- `resize(id, w, h)` — Update size on resize
-
-### Window Component (`Window.jsx`)
-Handles all pointer event logic:
-- `onMouseDown` on title bar → starts drag (tracks delta from initial click)
-- `onMouseDown` on resize handle → starts resize
-- Both attach `mousemove`/`mouseup` to `window` to capture outside-element movement
-
-### App Routing (`App.jsx`)
-`renderApp(appId)` is a simple switch statement mapping app IDs to JSX.  
-Each app is a fully self-contained React component that fills its window's content area.
+`public/PixelOS98-standalone.html` — the entire app bundled into a single HTML file. Open it in any browser, no server needed. Good for sharing.
 
 ---
 
-## 📦 Dependencies
+## Key Things Worth Noting
 
-```json
-{
-  "dependencies": {
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0"
-  },
-  "devDependencies": {
-    "@vitejs/plugin-react": "^4.2.1",
-    "tailwindcss": "^3.4.1",
-    "vite": "^5.1.0",
-    "autoprefixer": "^10.4.17",
-    "postcss": "^8.4.35"
-  }
-}
-```
-
-Zero runtime dependencies beyond React — no UI libraries, no animation frameworks.
+- The window manager is ~80 lines of React state. No libraries, no magic.
+- MS Paint has 7 tools including flood fill, all on raw Canvas API
+- 5 wallpapers included, switching is live (saved to localStorage)
+- Designed for desktop. Mobile isn't the focus and the project doesn't pretend otherwise.
 
 ---
 
-## 👨‍💻 Author
+## Author
 
-**BTech Final Year Project — Computer Science Engineering, 2025**
+3rd-year BTech CSE student. Built this to actually understand how browser pointer events work, how React state scales, and how you'd architect something with multiple independent "processes" sharing a common shell.
 
-Built with ❤️ and lots of nostalgia for Windows 98.
+Fork it, use the window manager in your own project, or just play Minesweeper.
 
 ---
 
-## 📄 License
+## License
 
-MIT License — free to use, modify, and distribute.
+MIT.
