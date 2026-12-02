@@ -1,6 +1,6 @@
 // Taskbar — Start menu, open window buttons, system tray clock
 import React, { useState, useEffect, useRef } from 'react'
-import { APPS } from '../hooks/useWindowManager'
+import { APPS } from '../../controllers/useWindowManager'
 
 const APP_ICONS = {
   [APPS.ABOUT]:         'ℹ️',

@@ -1,7 +1,7 @@
 // App.jsx
 // The OS shell — renders desktop, windows, taskbar, and boot screen
 import React, { useState, useEffect, useCallback } from 'react'
-import { useWindowManager, APPS } from './hooks/useWindowManager'
+import { useWindowManager, APPS } from '../controllers/useWindowManager'
 import Window from './components/Window'
 import Taskbar from './components/Taskbar'
 import Desktop from './components/Desktop'

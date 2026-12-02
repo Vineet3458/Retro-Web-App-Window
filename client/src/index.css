@@ -1,0 +1,599 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+[data-theme="win98-classic"] {
+  --os-bg: #008080;
+  --os-surface: #c0c0c0;
+  --os-surface-alt: #dfdfdf;
+  --os-surface-active: #b0b0b0;
+  --os-input-bg: #ffffff;
+  --os-text: #000000;
+  --os-text-muted: #404040;
+  --os-text-disabled: #808080;
+  --os-border-light: #ffffff;
+  --os-border-dark: #808080;
+  --os-border-black: #000000;
+  --os-title-active-from: #000080;
+  --os-title-active-to: #1084d0;
+  --os-title-inactive-from: #808080;
+  --os-title-inactive-to: #a0a0a0;
+  --os-title-text: #ffffff;
+  --os-selection-bg: #000080;
+  --os-selection-text: #ffffff;
+  --os-accent: #000080;
+  --os-accent-bright: #1084d0;
+  --os-icon-label: #ffffff;
+  --os-icon-shadow: #000000;
+  --os-progress-fill: #000080;
+  --os-progress-stripe: #1084d0;
+  --os-shadow-window: 2px 2px 0 #000000;
+  --os-shadow-inactive: 1px 1px 0 #808080;
+  --os-scanline-alpha: 0.06;
+}
+
+[data-theme="win98-dark"] {
+  --os-bg: #0b1020;
+  --os-surface: #2b2d38;
+  --os-surface-alt: #363948;
+  --os-surface-active: #1f212b;
+  --os-input-bg: #151722;
+  --os-text: #e5e7eb;
+  --os-text-muted: #9ca3af;
+  --os-text-disabled: #6b7280;
+  --os-border-light: #52586b;
+  --os-border-dark: #151720;
+  --os-border-black: #07080c;
+  --os-title-active-from: #1e3a8a;
+  --os-title-active-to: #0284c7;
+  --os-title-inactive-from: #374151;
+  --os-title-inactive-to: #4b5563;
+  --os-title-text: #ffffff;
+  --os-selection-bg: #0284c7;
+  --os-selection-text: #ffffff;
+  --os-accent: #00eaff;
+  --os-accent-bright: #00ff88;
+  --os-icon-label: #f3f4f6;
+  --os-icon-shadow: #000000;
+  --os-progress-fill: #0284c7;
+  --os-progress-stripe: #00eaff;
+  --os-shadow-window: 2px 2px 0 #000000;
+  --os-shadow-inactive: 1px 1px 0 #07080c;
+  --os-scanline-alpha: 0.1;
+}
+
+[data-theme="high-contrast"] {
+  --os-bg: #000000;
+  --os-surface: #000000;
+  --os-surface-alt: #141414;
+  --os-surface-active: #222222;
+  --os-input-bg: #000000;
+  --os-text: #ffffff;
+  --os-text-muted: #ffff00;
+  --os-text-disabled: #808080;
+  --os-border-light: #ffffff;
+  --os-border-dark: #ffff00;
+  --os-border-black: #ffffff;
+  --os-title-active-from: #0000ff;
+  --os-title-active-to: #000080;
+  --os-title-inactive-from: #222222;
+  --os-title-inactive-to: #444444;
+  --os-title-text: #ffffff;
+  --os-selection-bg: #ffff00;
+  --os-selection-text: #000000;
+  --os-accent: #00ff00;
+  --os-accent-bright: #ffff00;
+  --os-icon-label: #ffff00;
+  --os-icon-shadow: #000000;
+  --os-progress-fill: #00ff00;
+  --os-progress-stripe: #ffff00;
+  --os-shadow-window: 2px 2px 0 #000000;
+  --os-shadow-inactive: 1px 1px 0 #ffffff;
+  --os-scanline-alpha: 0.04;
+}
+
+@layer base {
+  * {
+    image-rendering: pixelated;
+    cursor: default;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Press Start 2P', monospace;
+    background: var(--os-bg);
+    color: var(--os-text);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    margin: 0;
+  }
+
+  .font-mono {
+    font-family: 'VT323', monospace;
+  }
+
+  ::-webkit-scrollbar {
+    width: 16px;
+    height: 16px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--os-surface-alt);
+    border: 2px solid var(--os-border-dark);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--os-surface);
+    border-top: 2px solid var(--os-border-light);
+    border-left: 2px solid var(--os-border-light);
+    border-bottom: 2px solid var(--os-border-dark);
+    border-right: 2px solid var(--os-border-dark);
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: var(--os-surface);
+  }
+}
+
+@layer components {
+  /* Pixel-perfect Win98 bevel borders */
+  .pixel-border-out {
+    border-top: 2px solid var(--os-border-light);
+    border-left: 2px solid var(--os-border-light);
+    border-bottom: 2px solid var(--os-border-dark);
+    border-right: 2px solid var(--os-border-dark);
+  }
+
+  .pixel-border-in {
+    border-top: 2px solid var(--os-border-dark);
+    border-left: 2px solid var(--os-border-dark);
+    border-bottom: 2px solid var(--os-border-light);
+    border-right: 2px solid var(--os-border-light);
+  }
+
+  .pixel-surface {
+    background: var(--os-surface);
+    color: var(--os-text);
+  }
+
+  .pixel-btn {
+    background: var(--os-surface);
+    color: var(--os-text);
+    border-top: 2px solid var(--os-border-light);
+    border-left: 2px solid var(--os-border-light);
+    border-bottom: 2px solid var(--os-border-dark);
+    border-right: 2px solid var(--os-border-dark);
+    padding: 4px 8px;
+    cursor: pointer;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    user-select: none;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .pixel-btn:hover:not(:disabled) {
+    background: var(--os-surface-alt);
+  }
+
+  .pixel-btn:active:not(:disabled),
+  .pixel-btn.pressed {
+    border-top: 2px solid var(--os-border-dark);
+    border-left: 2px solid var(--os-border-dark);
+    border-bottom: 2px solid var(--os-border-light);
+    border-right: 2px solid var(--os-border-light);
+    background: var(--os-surface-active);
+    padding-top: 5px;
+    padding-left: 9px;
+    padding-bottom: 3px;
+    padding-right: 7px;
+  }
+
+  .pixel-btn:disabled {
+    color: var(--os-text-disabled);
+    text-shadow: 1px 1px 0px var(--os-border-light);
+    cursor: not-allowed;
+  }
+
+  .window-chrome {
+    background: var(--os-surface);
+    color: var(--os-text);
+    border-top: 2px solid var(--os-border-light);
+    border-left: 2px solid var(--os-border-light);
+    border-bottom: 2px solid var(--os-border-black);
+    border-right: 2px solid var(--os-border-black);
+    box-shadow: var(--os-shadow-inactive);
+  }
+
+  .window-chrome.active {
+    box-shadow: 2px 2px 0 #000;
+  }
+
+  .window-body {
+    background: var(--os-surface);
+    color: var(--os-text);
+  }
+
+  .title-bar {
+    background: linear-gradient(90deg, var(--os-title-active-from), var(--os-title-active-to));
+    color: var(--os-title-text);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    padding: 3px 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    user-select: none;
+    cursor: move;
+  }
+
+  .title-bar.inactive {
+    background: linear-gradient(90deg, var(--os-title-inactive-from), var(--os-title-inactive-to));
+  }
+
+  .title-bar-btn {
+    width: 16px;
+    height: 14px;
+    background: var(--os-surface);
+    color: var(--os-text);
+    border-top: 1px solid var(--os-border-light);
+    border-left: 1px solid var(--os-border-light);
+    border-bottom: 1px solid var(--os-border-black);
+    border-right: 1px solid var(--os-border-black);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 8px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .title-bar-btn:hover {
+    background: var(--os-surface-alt);
+  }
+
+  .title-bar-btn:active {
+    border-top: 1px solid var(--os-border-black);
+    border-left: 1px solid var(--os-border-black);
+    border-bottom: 1px solid var(--os-border-light);
+    border-right: 1px solid var(--os-border-light);
+  }
+
+  .taskbar {
+    background: var(--os-surface);
+    color: var(--os-text);
+    border-top: 2px solid var(--os-border-light);
+    height: 36px;
+    display: flex;
+    align-items: center;
+    padding: 2px 4px;
+    gap: 4px;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+  }
+
+  .start-btn {
+    background: var(--os-surface);
+    color: var(--os-text);
+    border-top: 2px solid var(--os-border-light);
+    border-left: 2px solid var(--os-border-light);
+    border-bottom: 2px solid var(--os-border-black);
+    border-right: 2px solid var(--os-border-black);
+    padding: 3px 8px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    height: 28px;
+  }
+
+  .start-btn:hover {
+    background: var(--os-surface-alt);
+  }
+
+  .start-btn:active,
+  .start-btn.active {
+    border-top: 2px solid var(--os-border-black);
+    border-left: 2px solid var(--os-border-black);
+    border-bottom: 2px solid var(--os-border-light);
+    border-right: 2px solid var(--os-border-light);
+    background: var(--os-surface-active);
+  }
+
+  .taskbar-item {
+    background: var(--os-surface);
+    color: var(--os-text);
+    border-top: 2px solid var(--os-border-light);
+    border-left: 2px solid var(--os-border-light);
+    border-bottom: 2px solid var(--os-border-dark);
+    border-right: 2px solid var(--os-border-dark);
+    padding: 3px 8px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 7px;
+    cursor: pointer;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 160px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .taskbar-item:hover {
+    background: var(--os-surface-alt);
+    filter: brightness(1.04);
+  }
+
+  .taskbar-item.active {
+    border-top: 2px solid var(--os-border-dark);
+    border-left: 2px solid var(--os-border-dark);
+    border-bottom: 2px solid var(--os-border-light);
+    border-right: 2px solid var(--os-border-light);
+    background: var(--os-surface-active);
+    font-weight: bold;
+  }
+
+  .desktop-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px;
+    cursor: pointer;
+    width: 80px;
+    text-align: center;
+  }
+
+  .desktop-icon:hover .icon-label,
+  .desktop-icon.selected .icon-label {
+    background: var(--os-selection-bg);
+    color: var(--os-selection-text);
+  }
+
+  .icon-label {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 7px;
+    color: var(--os-icon-label);
+    text-shadow: 1px 1px 0px var(--os-icon-shadow);
+    padding: 1px 3px;
+    line-height: 1.4;
+  }
+
+  .pixel-input,
+  .pixel-textarea {
+    background: var(--os-input-bg);
+    color: var(--os-text);
+    border-top: 2px solid var(--os-border-dark);
+    border-left: 2px solid var(--os-border-dark);
+    border-bottom: 2px solid var(--os-border-light);
+    border-right: 2px solid var(--os-border-light);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    padding: 4px 6px;
+    outline: none;
+    width: 100%;
+    cursor: text;
+  }
+
+  .pixel-select {
+    background: var(--os-input-bg);
+    color: var(--os-text);
+    border-top: 2px solid var(--os-border-dark);
+    border-left: 2px solid var(--os-border-dark);
+    border-bottom: 2px solid var(--os-border-light);
+    border-right: 2px solid var(--os-border-light);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    padding: 4px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .menu-bar {
+    background: var(--os-surface);
+    color: var(--os-text);
+    display: flex;
+    gap: 0px;
+    padding: 2px;
+    border-bottom: 1px solid var(--os-border-dark);
+  }
+
+  .menu-item {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    padding: 3px 8px;
+    cursor: pointer;
+    color: var(--os-text);
+  }
+
+  .menu-item:hover,
+  .menu-item.active {
+    background: var(--os-selection-bg);
+    color: var(--os-selection-text);
+  }
+
+  .dropdown-menu {
+    position: absolute;
+    background: var(--os-surface);
+    color: var(--os-text);
+    border-top: 2px solid var(--os-border-light);
+    border-left: 2px solid var(--os-border-light);
+    border-bottom: 2px solid var(--os-border-black);
+    border-right: 2px solid var(--os-border-black);
+    box-shadow: 2px 2px 0 #000000;
+    z-index: 4000;
+    min-width: 170px;
+  }
+
+  .dropdown-item {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--os-text);
+  }
+
+  .dropdown-item:hover:not(.disabled) {
+    background: var(--os-selection-bg);
+    color: var(--os-selection-text);
+  }
+
+  .dropdown-item.disabled {
+    color: var(--os-text-disabled);
+    cursor: not-allowed;
+  }
+
+  .dropdown-divider {
+    height: 0;
+    border-top: 1px solid var(--os-border-dark);
+    border-bottom: 1px solid var(--os-border-light);
+    margin: 2px 4px;
+  }
+
+  /* Progress bar */
+  .pixel-progress {
+    background: var(--os-input-bg);
+    border-top: 2px solid var(--os-border-dark);
+    border-left: 2px solid var(--os-border-dark);
+    border-bottom: 2px solid var(--os-border-light);
+    border-right: 2px solid var(--os-border-light);
+    height: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pixel-progress-bar {
+    background: repeating-linear-gradient(
+      90deg,
+      var(--os-progress-fill),
+      var(--os-progress-fill) 8px,
+      var(--os-progress-stripe) 8px,
+      var(--os-progress-stripe) 16px
+    );
+    height: 100%;
+    transition: width 0.3s;
+  }
+
+  /* Scanline effect for screens */
+  .scanlines::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0, 0, 0, var(--os-scanline-alpha)) 2px,
+      rgba(0, 0, 0, var(--os-scanline-alpha)) 4px
+    );
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* CRT flicker animation */
+  @keyframes flicker {
+    0%, 100% { opacity: 1; }
+    92% { opacity: 1; }
+    93% { opacity: 0.92; }
+    94% { opacity: 1; }
+  }
+
+  .crt {
+    animation: flicker 8s infinite;
+  }
+
+  /* Blinking cursor */
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+  .cursor-blink {
+    animation: blink 1s infinite;
+  }
+
+  /* Boot animation */
+  @keyframes bootScan {
+    from { top: 0; }
+    to { top: 100%; }
+  }
+
+  .boot-scan {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: rgba(0, 255, 0, 0.4);
+    animation: bootScan 2s linear infinite;
+  }
+
+  /* Window drag ghost */
+  .window-dragging {
+    opacity: 0.85;
+  }
+
+  /* Desktop wallpaper pattern */
+  .desktop-pattern {
+    background-color: var(--os-bg);
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 8px, rgba(0, 0, 0, 0.05) 8px, rgba(0, 0, 0, 0.05) 9px),
+      repeating-linear-gradient(90deg, transparent, transparent 8px, rgba(0, 0, 0, 0.05) 8px, rgba(0, 0, 0, 0.05) 9px);
+  }
+
+  .pixel-badge {
+    background: var(--os-selection-bg);
+    color: var(--os-selection-text);
+    border: 1px solid var(--os-border-black);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 6px;
+    padding: 1px 4px;
+    line-height: 1.2;
+  }
+
+  .toast-card {
+    background: var(--os-surface);
+    color: var(--os-text);
+    border-top: 2px solid var(--os-border-light);
+    border-left: 2px solid var(--os-border-light);
+    border-bottom: 2px solid var(--os-border-black);
+    border-right: 2px solid var(--os-border-black);
+    box-shadow: 2px 2px 0 #000000;
+  }
+
+  /* Glitch text effect */
+  @keyframes glitch1 {
+    0%, 100% { clip-path: inset(0 0 90% 0); transform: translate(-2px, 0); }
+    25% { clip-path: inset(40% 0 50% 0); transform: translate(2px, 0); }
+    50% { clip-path: inset(70% 0 20% 0); transform: translate(-1px, 0); }
+    75% { clip-path: inset(10% 0 80% 0); transform: translate(1px, 0); }
+  }
+
+  .glitch-text {
+    position: relative;
+  }
+}
+
+.no-animations *,
+.no-animations *::before,
+.no-animations *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
