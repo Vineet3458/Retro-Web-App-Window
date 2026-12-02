@@ -1,7 +1,7 @@
 // components/Desktop.jsx
 // Desktop with icons grid + wallpaper changer
 import React, { useState, useEffect, useRef, useCallback } from 'react'
-import { APPS } from '../hooks/useWindowManager'
+import { APPS } from '../../controllers/useWindowManager'
 
 const WALLPAPERS = [
   {

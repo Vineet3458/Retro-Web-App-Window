@@ -30,7 +30,7 @@ export default {
         'pixel-in': '2px 2px 0px #ffffff, -2px -2px 0px #808080, 2px -2px 0px #ffffff, -2px 2px 0px #808080',
         'pixel-btn': 'inset -2px -2px 0px #808080, inset 2px 2px 0px #ffffff',
         'pixel-btn-pressed': 'inset 2px 2px 0px #808080, inset -2px -2px 0px #ffffff',
-        'window': '4px 4px 0px #000000',
+        'window': '2px 2px 0px #000000',
       },
     },
   },

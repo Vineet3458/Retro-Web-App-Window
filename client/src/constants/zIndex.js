@@ -1,0 +1,17 @@
+// Centralized z-index layer map for PixelOS 98
+
+export const Z = {
+  WALLPAPER: 0,
+  SCANLINES: 1,
+  DESKTOP_ICONS: 10,
+  WATERMARK: 15,
+  WINDOW_BASE: 100,
+  WINDOW_MAX: 900,
+  TASKBAR: 1000,
+  START_MENU: 2000,
+  TRAY_POPOVER: 2050,
+  TOAST: 3000,
+  CONTEXT_MENU: 4000,
+  MODAL: 5000,
+  BOOT_SCREEN: 9999,
+}
