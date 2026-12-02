@@ -1,7 +1,5 @@
 # PixelOS 98 — MERN + MVC Retro Desktop Showcase
 
-> *A 7th-semester BTech CSE full-stack capstone bringing a Windows 98-inspired desktop OS to the browser — backed by MongoDB, Express, React 18, Node.js, Socket.IO, Web Audio synthesis, and hand-crafted 16×16 SVG pixel art.*
-
 PixelOS 98 combines a custom zero-dependency Win98 window manager and 10 interactive applications with an MVC-structured Node.js/Express REST API, Mongoose persistence (with automatic JSON offline fallback), and real-time Socket.IO synchronization across connected clients.
 
 ---
