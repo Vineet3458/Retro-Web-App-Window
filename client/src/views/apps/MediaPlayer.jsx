@@ -1,176 +1,381 @@
 // apps/MediaPlayer.jsx
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
+import { audioEngine, CHIPTUNE_TRACKS } from '../../services/audioEngine'
+import PixelIcon from '../components/PixelIcon'
 
-const TRACKS = [
-  { title: 'Pixel Dreams', artist: 'RetroWave', duration: '3:42', bpm: 128, genre: '8-Bit' },
-  { title: 'Neon City', artist: 'CyberChip', duration: '4:15', bpm: 140, genre: 'Chiptune' },
-  { title: 'Boot Screen', artist: 'OSTheme', duration: '0:32', bpm: 90, genre: 'System' },
-  { title: 'Loading Zone', artist: 'PixelBeat', duration: '2:58', bpm: 110, genre: '8-Bit' },
-  { title: 'Game Over', artist: 'ArcadeSound', duration: '1:20', bpm: 85, genre: 'Game' },
-  { title: 'High Score', artist: 'ArcadeSound', duration: '0:45', bpm: 160, genre: 'Game' },
-]
+function TransportGlyph({ type }) {
+  switch (type) {
+    case 'play':
+      return (
+        <svg width="14" height="14" viewBox="0 0 14 14" shapeRendering="crispEdges">
+          <rect x="3" y="2" width="2" height="10" fill="#000000" />
+          <rect x="5" y="3" width="2" height="8" fill="#000000" />
+          <rect x="7" y="4" width="2" height="6" fill="#000000" />
+          <rect x="9" y="5" width="2" height="4" fill="#000000" />
+          <rect x="11" y="6" width="1" height="2" fill="#000000" />
+        </svg>
+      )
+    case 'pause':
+      return (
+        <svg width="14" height="14" viewBox="0 0 14 14" shapeRendering="crispEdges">
+          <rect x="3" y="2" width="3" height="10" fill="#000000" />
+          <rect x="8" y="2" width="3" height="10" fill="#000000" />
+        </svg>
+      )
+    case 'stop':
+      return (
+        <svg width="14" height="14" viewBox="0 0 14 14" shapeRendering="crispEdges">
+          <rect x="3" y="3" width="8" height="8" fill="#000000" />
+        </svg>
+      )
+    case 'shuffle':
+      return (
+        <svg width="14" height="14" viewBox="0 0 14 14" shapeRendering="crispEdges">
+          <rect x="1" y="3" width="4" height="2" fill="#000000" />
+          <rect x="5" y="5" width="2" height="2" fill="#000000" />
+          <rect x="7" y="7" width="2" height="2" fill="#000000" />
+          <rect x="9" y="9" width="3" height="2" fill="#000000" />
+          <rect x="1" y="9" width="4" height="2" fill="#000000" />
+          <rect x="7" y="3" width="5" height="2" fill="#000000" />
+          <rect x="11" y="2" width="2" height="4" fill="#000000" />
+          <rect x="11" y="8" width="2" height="4" fill="#000000" />
+        </svg>
+      )
+    default:
+      return null
+  }
+}
 
 export default function MediaPlayer() {
-  const [track, setTrack] = useState(0)
-  const [playing, setPlaying] = useState(false)
-  const [progress, setProgress] = useState(0)
-  const [volume, setVolume] = useState(75)
-  const [repeat, setRepeat] = useState(false)
-  const [shuffle, setShuffle] = useState(false)
-  const [viz, setViz] = useState(Array(20).fill(2))
-  const timerRef = useRef(null)
-  const vizRef = useRef(null)
+  const [playerState, setPlayerState] = useState(() => audioEngine.getState())
+  const [vizBars, setVizBars] = useState(() => Array(20).fill(2))
+  const progressTrackRef = useRef(null)
+  const seekingRef = useRef(false)
 
-  const current = TRACKS[track]
-
-  // Simulate progress
   useEffect(() => {
-    if (playing) {
-      timerRef.current = setInterval(() => {
-        setProgress(p => {
-          if (p >= 100) {
-            if (repeat) return 0
-            const next = shuffle
-              ? Math.floor(Math.random() * TRACKS.length)
-              : (track + 1) % TRACKS.length
-            setTrack(next)
-            return 0
-          }
-          return p + 0.5
-        })
-      }, 150)
-    } else {
-      clearInterval(timerRef.current)
-    }
-    return () => clearInterval(timerRef.current)
-  }, [playing, track, repeat, shuffle])
+    return audioEngine.subscribe((nextState) => {
+      setPlayerState(nextState)
+    })
+  }, [])
 
-  // Visualizer animation
+  // Live FFT spectrum animation via audioEngine.getVisualizerBars(20, 64)
   useEffect(() => {
-    if (playing) {
-      vizRef.current = setInterval(() => {
-        setViz(Array(20).fill(0).map(() => Math.floor(Math.random() * 28) + 2))
-      }, 100)
-    } else {
-      clearInterval(vizRef.current)
-      setViz(Array(20).fill(2))
+    if (!playerState.playing || playerState.muted) {
+      setVizBars(Array(20).fill(2))
+      return undefined
     }
-    return () => clearInterval(vizRef.current)
-  }, [playing])
 
-  const prev = () => setTrack(t => (t - 1 + TRACKS.length) % TRACKS.length)
-  const next = () => setTrack(t => (t + 1) % TRACKS.length)
+    let rafId = null
+    let lastTick = 0
+    const tick = (now) => {
+      if (now - lastTick >= 40) {
+        lastTick = now
+        setVizBars(audioEngine.getVisualizerBars(20, 64))
+      }
+      rafId = window.requestAnimationFrame(tick)
+    }
+    rafId = window.requestAnimationFrame(tick)
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId)
+    }
+  }, [playerState.playing, playerState.muted])
 
-  const VIZ_COLORS = ['#00ff00', '#44ff00', '#88ff00', '#ccff00', '#ffcc00', '#ff8800', '#ff0000']
+  const currentTrack = playerState.track || CHIPTUNE_TRACKS[0]
+
+  const handlePrev = useCallback(() => {
+    const prevIdx =
+      playerState.shuffle
+        ? Math.floor(Math.random() * CHIPTUNE_TRACKS.length)
+        : (playerState.trackIndex - 1 + CHIPTUNE_TRACKS.length) % CHIPTUNE_TRACKS.length
+    audioEngine.setTrack(prevIdx, { autoPlay: playerState.playing })
+  }, [playerState.trackIndex, playerState.shuffle, playerState.playing])
+
+  const handleNext = useCallback(() => {
+    const nextIdx =
+      playerState.shuffle
+        ? Math.floor(Math.random() * CHIPTUNE_TRACKS.length)
+        : (playerState.trackIndex + 1) % CHIPTUNE_TRACKS.length
+    audioEngine.setTrack(nextIdx, { autoPlay: playerState.playing })
+  }, [playerState.trackIndex, playerState.shuffle, playerState.playing])
+
+  const handlePlayPause = useCallback(() => {
+    if (playerState.playing) {
+      audioEngine.pause()
+    } else {
+      audioEngine.resume()
+    }
+  }, [playerState.playing])
+
+  const seekFromPointer = useCallback((clientX) => {
+    const el = progressTrackRef.current
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    if (rect.width <= 0) return
+    const pct = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100))
+    audioEngine.seek(pct)
+  }, [])
+
+  const getBarColor = (height) => {
+    if (height >= 50) return '#ff2d78'
+    if (height >= 36) return '#ff6b00'
+    if (height >= 22) return '#ffee00'
+    return '#00ff88'
+  }
 
   return (
-    <div className="h-full flex flex-col bg-[#1a1a2e] p-3 gap-3">
-      {/* Album Art / Visualizer */}
+    <div
+      className="h-full flex flex-col bg-[#c0c0c0] p-2 gap-2"
+      style={{ userSelect: 'none' }}
+    >
+      {/* Top Chassis Header Strip */}
+      <div className="pixel-border-out px-2 py-1 flex items-center justify-between bg-[#c0c0c0]">
+        <div className="flex items-center gap-1.5">
+          <PixelIcon name="media_player" size={16} />
+          <span style={{ fontFamily: "'Press Start 2P', monospace", fontSize: 8, color: '#000' }}>
+            PIXELAMP 98
+          </span>
+        </div>
+        <div className="flex items-center gap-2">
+          <span
+            className="px-1.5 py-0.5 pixel-border-in bg-black"
+            style={{
+              fontFamily: "'VT323', monospace",
+              fontSize: 13,
+              color: playerState.playing ? '#00ff88' : '#808080',
+            }}
+          >
+            {playerState.playing ? 'PLAYING' : 'STOPPED'}
+          </span>
+          <span
+            className="px-1.5 py-0.5 pixel-border-in bg-black"
+            style={{ fontFamily: "'VT323', monospace", fontSize: 13, color: '#00eaff' }}
+          >
+            {currentTrack.bpm} BPM
+          </span>
+        </div>
+      </div>
+
+      {/* Black LED Visualizer Panel */}
       <div
-        className="relative pixel-border-in flex items-end justify-center overflow-hidden"
-        style={{ height: 100, background: '#000011' }}
+        className="relative pixel-border-in flex flex-col justify-between overflow-hidden p-2"
+        style={{ height: 118, background: '#000000' }}
       >
-        {/* Visualizer bars */}
-        <div className="flex items-end gap-px pb-1 px-2 w-full justify-center">
-          {viz.map((h, i) => {
-            const colorIdx = Math.min(Math.floor(h / 5), VIZ_COLORS.length - 1)
+        {/* Track Info Row */}
+        <div className="flex items-start justify-between gap-2 z-10">
+          <div className="min-w-0">
+            <div
+              className="truncate"
+              style={{ fontFamily: "'Press Start 2P', monospace", fontSize: 9, color: '#00ff88' }}
+            >
+              {currentTrack.title}
+            </div>
+            <div style={{ fontFamily: "'VT323', monospace", fontSize: 15, color: '#00eaff' }}>
+              {currentTrack.artist} • {currentTrack.genre} • {String(currentTrack.leadWave || 'square').toUpperCase()}
+            </div>
+          </div>
+          <div
+            className="flex-shrink-0 text-right"
+            style={{ fontFamily: "'VT323', monospace", fontSize: 18, color: '#ffee00', lineHeight: 1 }}
+          >
+            {playerState.elapsedLabel} / {playerState.durationLabel}
+          </div>
+        </div>
+
+        {/* 20-Band Real FFT Spectrum Bars */}
+        <div className="flex items-end justify-center gap-1 h-[68px] w-full pt-1">
+          {vizBars.map((barHeight, i) => {
+            const clampedH = Math.max(2, Math.min(64, barHeight))
+            const activeColor = getBarColor(clampedH)
             return (
               <div
                 key={i}
-                style={{
-                  width: 8,
-                  height: h,
-                  background: VIZ_COLORS[colorIdx],
-                  transition: playing ? 'height 0.1s' : 'height 0.5s',
-                  imageRendering: 'pixelated',
-                  boxShadow: playing ? `0 0 4px ${VIZ_COLORS[colorIdx]}` : 'none',
-                }}
-              />
+                className="flex-1 max-w-[14px] h-full flex items-end"
+                style={{ background: '#0b0f0c', border: '1px solid #162219' }}
+              >
+                <div
+                  style={{
+                    width: '100%',
+                    height: clampedH,
+                    background: `repeating-linear-gradient(0deg, ${activeColor} 0px, ${activeColor} 3px, #000000 3px, #000000 4px)`,
+                    transition: playerState.playing ? 'height 40ms linear' : 'height 180ms ease-out',
+                  }}
+                />
+              </div>
             )
           })}
         </div>
-        {/* Track info overlay */}
-        <div className="absolute top-2 left-2 right-2">
-          <div style={{ fontFamily: "'Press Start 2P'", fontSize: 8, color: '#00ffff' }}>
-            {current.title}
-          </div>
-          <div style={{ fontFamily: "'VT323'", fontSize: 14, color: '#888' }}>
-            {current.artist} • {current.genre}
-          </div>
-        </div>
       </div>
 
-      {/* Progress */}
-      <div>
-        <div className="pixel-progress" onClick={(e) => {
-          const rect = e.currentTarget.getBoundingClientRect()
-          setProgress(((e.clientX - rect.left) / rect.width) * 100)
-        }}>
-          <div className="pixel-progress-bar" style={{ width: `${progress}%` }} />
-        </div>
-        <div className="flex justify-between mt-1" style={{ fontFamily: "'VT323'", fontSize: 14, color: '#aaa' }}>
-          <span>0:00</span>
-          <span>{current.duration}</span>
-        </div>
-      </div>
-
-      {/* Controls */}
-      <div className="flex items-center justify-center gap-2">
-        <button
-          className={`pixel-btn ${shuffle ? 'pressed' : ''}`}
-          onClick={() => setShuffle(s => !s)}
-          style={{ fontSize: 9 }}
-          title="Shuffle"
-        >🔀</button>
-        <button className="pixel-btn" onClick={prev} style={{ fontSize: 10 }}>⏮</button>
-        <button
-          className="pixel-btn"
-          onClick={() => setPlaying(p => !p)}
-          style={{ width: 40, height: 32, fontSize: 14 }}
+      {/* Seekable Progress Bar */}
+      <div className="pixel-border-out p-1.5 bg-[#c0c0c0]">
+        <div
+          ref={progressTrackRef}
+          className="pixel-progress cursor-pointer"
+          style={{ height: 16 }}
+          onMouseDown={(e) => {
+            seekingRef.current = true
+            seekFromPointer(e.clientX)
+            const onMove = (ev) => {
+              if (seekingRef.current) seekFromPointer(ev.clientX)
+            }
+            const onUp = () => {
+              seekingRef.current = false
+              window.removeEventListener('mousemove', onMove)
+              window.removeEventListener('mouseup', onUp)
+            }
+            window.addEventListener('mousemove', onMove)
+            window.addEventListener('mouseup', onUp)
+          }}
+          title="Click or drag to seek"
         >
-          {playing ? '⏸' : '▶'}
-        </button>
-        <button className="pixel-btn" onClick={next} style={{ fontSize: 10 }}>⏭</button>
-        <button
-          className={`pixel-btn ${repeat ? 'pressed' : ''}`}
-          onClick={() => setRepeat(r => !r)}
-          style={{ fontSize: 9 }}
-          title="Repeat"
-        >🔁</button>
-      </div>
-
-      {/* Volume */}
-      <div className="flex items-center gap-2">
-        <span style={{ fontFamily: "'Press Start 2P'", fontSize: 8 }}>🔊</span>
-        <input
-          type="range"
-          min="0" max="100"
-          value={volume}
-          onChange={e => setVolume(Number(e.target.value))}
-          className="flex-1"
-        />
-        <span style={{ fontFamily: "'VT323'", fontSize: 16, color: '#aaa', minWidth: 30 }}>{volume}%</span>
-      </div>
-
-      {/* Playlist */}
-      <div className="flex-1 overflow-auto pixel-border-in" style={{ background: '#0a0a1a' }}>
-        {TRACKS.map((t, i) => (
           <div
-            key={i}
-            className="flex items-center gap-2 px-2 cursor-pointer"
-            style={{
-              height: 28,
-              background: i === track ? '#000080' : 'transparent',
-              color: i === track ? '#ffffff' : '#888',
-              borderBottom: '1px solid #111',
-            }}
-            onDoubleClick={() => { setTrack(i); setPlaying(true); setProgress(0) }}
+            className="pixel-progress-bar"
+            style={{ width: `${playerState.progress || 0}%`, transition: 'none' }}
+          />
+        </div>
+      </div>
+
+      {/* Transport & Volume Controls */}
+      <div className="pixel-border-out p-2 bg-[#c0c0c0] flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            className={`pixel-btn ${playerState.shuffle ? 'pressed' : ''}`}
+            onClick={() => audioEngine.setShuffle(!playerState.shuffle)}
+            title="Shuffle"
+            style={{ width: 28, height: 26, padding: 0 }}
           >
-            <span style={{ fontFamily: "'VT323'", fontSize: 14, minWidth: 16 }}>{i === track && playing ? '♪' : i + 1}</span>
-            <span style={{ fontFamily: "'VT323'", fontSize: 16, flex: 1 }}>{t.title}</span>
-            <span style={{ fontFamily: "'VT323'", fontSize: 14 }}>{t.duration}</span>
-          </div>
-        ))}
+            <TransportGlyph type="shuffle" />
+          </button>
+          <button
+            type="button"
+            className="pixel-btn"
+            onClick={handlePrev}
+            title="Previous Track"
+            style={{ width: 28, height: 26, padding: 0 }}
+          >
+            <PixelIcon name="back" size={14} />
+          </button>
+          <button
+            type="button"
+            className={`pixel-btn ${playerState.playing ? 'pressed' : ''}`}
+            onClick={handlePlayPause}
+            title={playerState.playing ? 'Pause' : 'Play'}
+            style={{ width: 34, height: 26, padding: 0 }}
+          >
+            <TransportGlyph type={playerState.playing ? 'pause' : 'play'} />
+          </button>
+          <button
+            type="button"
+            className="pixel-btn"
+            onClick={() => audioEngine.stop()}
+            title="Stop"
+            style={{ width: 28, height: 26, padding: 0 }}
+          >
+            <TransportGlyph type="stop" />
+          </button>
+          <button
+            type="button"
+            className="pixel-btn"
+            onClick={handleNext}
+            title="Next Track"
+            style={{ width: 28, height: 26, padding: 0 }}
+          >
+            <PixelIcon name="forward" size={14} />
+          </button>
+          <button
+            type="button"
+            className={`pixel-btn ${playerState.repeat ? 'pressed' : ''}`}
+            onClick={() => audioEngine.setRepeat(!playerState.repeat)}
+            title="Repeat Track"
+            style={{ width: 28, height: 26, padding: 0 }}
+          >
+            <PixelIcon name="refresh" size={14} />
+          </button>
+        </div>
+
+        {/* Volume & Mute */}
+        <div className="flex items-center gap-1.5 flex-1 min-w-[140px]">
+          <button
+            type="button"
+            className={`pixel-btn ${playerState.muted ? 'pressed' : ''}`}
+            onClick={() => audioEngine.setMuted(!playerState.muted)}
+            title={playerState.muted ? 'Unmute' : 'Mute'}
+            style={{ width: 26, height: 26, padding: 0 }}
+          >
+            <PixelIcon
+              name={playerState.muted || playerState.volume === 0 ? 'sound_off' : 'sound_on'}
+              size={14}
+            />
+          </button>
+          <input
+            type="range"
+            min="0"
+            max="100"
+            value={playerState.volume}
+            onChange={(e) => audioEngine.setVolume(Number(e.target.value))}
+            className="flex-1 cursor-pointer"
+            title={`Volume: ${playerState.volume}%`}
+          />
+          <span
+            className="pixel-border-in bg-black px-1 text-right"
+            style={{
+              fontFamily: "'VT323', monospace",
+              fontSize: 15,
+              color: playerState.muted ? '#ff2d78' : '#00ff88',
+              minWidth: 38,
+            }}
+          >
+            {playerState.muted ? 'MUTE' : `${playerState.volume}%`}
+          </span>
+        </div>
+      </div>
+
+      {/* Win98 Playlist */}
+      <div className="flex-1 overflow-auto pixel-border-in bg-white">
+        {CHIPTUNE_TRACKS.map((t, i) => {
+          const isCurrent = i === playerState.trackIndex
+          return (
+            <div
+              key={t.id}
+              className="flex items-center gap-2 px-2 cursor-pointer"
+              style={{
+                height: 26,
+                background: isCurrent ? '#000080' : i % 2 === 0 ? '#ffffff' : '#f3f3f3',
+                color: isCurrent ? '#ffffff' : '#000000',
+                borderBottom: '1px solid #dfdfdf',
+              }}
+              onClick={() => audioEngine.setTrack(i, { autoPlay: playerState.playing })}
+              onDoubleClick={() => audioEngine.playTrack(i)}
+            >
+              <span
+                style={{
+                  fontFamily: "'Press Start 2P', monospace",
+                  fontSize: 7,
+                  minWidth: 20,
+                  color: isCurrent && playerState.playing ? '#00ff88' : 'inherit',
+                }}
+              >
+                {isCurrent && playerState.playing ? '>' : `${i + 1}.`}
+              </span>
+              <span
+                className="truncate flex-1"
+                style={{ fontFamily: "'VT323', monospace", fontSize: 16 }}
+              >
+                {t.title} — {t.artist}
+              </span>
+              <span
+                className="opacity-75 hidden sm:inline"
+                style={{ fontFamily: "'VT323', monospace", fontSize: 14 }}
+              >
+                {t.bpm}bpm
+              </span>
+              <span style={{ fontFamily: "'VT323', monospace", fontSize: 15 }}>
+                {t.duration}
+              </span>
+            </div>
+          )
+        })}
       </div>
     </div>
   )
