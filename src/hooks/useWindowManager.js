@@ -1,5 +1,5 @@
 // Manages all open windows — position, size, z-index, minimize/maximize
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef } from 'react'
 
 let nextId = 0
 
@@ -31,28 +31,20 @@ const APP_DEFAULTS = {
 
 export function useWindowManager() {
   const [wins, setWins] = useState([])
-  const [topZ, setTopZ] = useState(10)
-
-  const bumpZ = () => {
-    let z
-    setTopZ(prev => { z = prev + 1; return z })
-    return z
-  }
+  const topZRef = useRef(10)
 
   const openWindow = useCallback((appId) => {
+    const z = ++topZRef.current
     setWins(prev => {
       const existing = prev.find(w => w.appId === appId)
       if (existing) {
-        const z = topZ + 1
-        setTopZ(z)
         return prev.map(w =>
           w.appId === appId ? { ...w, zIndex: z, minimized: false } : w
         )
       }
 
       const defaults = APP_DEFAULTS[appId]
-      const z = topZ + 1
-      setTopZ(z)
+      if (!defaults) return prev
 
       // Cascade each new window slightly so they don't stack exactly
       const offset = prev.length * 20
@@ -60,8 +52,8 @@ export function useWindowManager() {
         id: ++nextId,
         appId,
         title: defaults.title,
-        x: Math.min(defaults.x + offset, window.innerWidth  - defaults.width  - 20),
-        y: Math.min(defaults.y + offset, window.innerHeight - defaults.height - 60),
+        x: Math.max(0, Math.min(defaults.x + offset, window.innerWidth  - defaults.width  - 20)),
+        y: Math.max(0, Math.min(defaults.y + offset, window.innerHeight - defaults.height - 60)),
         width:     defaults.width,
         height:    defaults.height,
         zIndex:    z,
@@ -70,18 +62,15 @@ export function useWindowManager() {
         prevBounds: null,
       }]
     })
-  }, [topZ])
+  }, [])
 
   const closeWindow = useCallback((id) => {
     setWins(prev => prev.filter(w => w.id !== id))
   }, [])
 
   const focusWindow = useCallback((id) => {
-    setTopZ(prev => {
-      const z = prev + 1
-      setWins(wins => wins.map(w => w.id === id ? { ...w, zIndex: z } : w))
-      return z
-    })
+    const z = ++topZRef.current
+    setWins(prev => prev.map(w => w.id === id ? { ...w, zIndex: z } : w))
   }, [])
 
   const minimizeWindow = useCallback((id) => {

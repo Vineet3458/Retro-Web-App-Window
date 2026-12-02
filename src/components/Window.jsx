@@ -19,17 +19,16 @@ export default function Window({
     const originX = e.clientX - x
     const originY = e.clientY - y
 
-    const onMove = (e) => {
-      onMove
+    const onDragMove = (e) => {
       const nx = Math.max(0, Math.min(e.clientX - originX, window.innerWidth  - width))
       const ny = Math.max(0, Math.min(e.clientY - originY, window.innerHeight - 76))
       onMove(id, nx, ny)
     }
     const cleanup = () => {
-      window.removeEventListener('mousemove', onMove)
+      window.removeEventListener('mousemove', onDragMove)
       window.removeEventListener('mouseup',   cleanup)
     }
-    window.addEventListener('mousemove', onMove)
+    window.addEventListener('mousemove', onDragMove)
     window.addEventListener('mouseup',   cleanup)
   }, [id, x, y, width, maximized, onFocus, onMove])
 

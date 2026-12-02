@@ -301,11 +301,7 @@ export default function App() {
       <Taskbar
         windows={windows}
         onOpenWindow={openWindow}
-        onFocusWindow={(id) => {
-          focusWindow(id)
-          const win = windows.find(w => w.id === id)
-          if (win?.minimized) minimizeWindow(id)
-        }}
+        onFocusWindow={focusWindow}
         onMinimizeWindow={handleTaskbarMinimize}
         activeWindowId={activeWindow?.id}
       />

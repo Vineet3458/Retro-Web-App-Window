@@ -116,11 +116,12 @@ Available commands:
 }
 
 function runCommand(raw) {
-  const [cmd, ...args] = raw.trim().split(/\s+/)
-  if (!cmd) return ''
+  const [rawCmd, ...args] = raw.trim().split(/\s+/)
+  if (!rawCmd) return ''
+  const cmd = rawCmd.toLowerCase()
   if (cmd === 'clear') return '__CLEAR__'
   if (COMMANDS[cmd]) return COMMANDS[cmd](args)
-  return `  '${cmd}' is not recognized. Try 'help'.`
+  return `  '${rawCmd}' is not recognized. Try 'help'.`
 }
 
 export default function Terminal() {
